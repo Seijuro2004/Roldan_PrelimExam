@@ -1,0 +1,76 @@
+---
+- name: Prelim Skills Exam
+  hosts: all
+  become: true
+
+  vars: 
+    ansible_python_interpreter: /usr/bin/python3
+    ansible_pip_interpreter: /usr/bin/python3-pip
+    root_psw: password1234
+
+  tasks:
+  - name: install python3 and pip3
+    package:
+      name:
+        - python3
+        - python3-pip
+      state: latest
+
+  - name: install java openjdk
+    package:
+      name:
+        - openjdk-25-jre-headless
+      state: latest
+  
+  - name: install mariadb
+    package:
+      name:
+        - mariadb-server
+      state: latest
+
+- name: MariaDB 
+  hosts: all 
+  gather_facts: true 
+  become: true 
+  vars: 
+    mysql_root_password: "Password1" 
+  tasks:
+    - name: remove the mysql-community-libs package 
+      apt: 
+        name: mysql-community-libs 
+        state: absent 
+    - name: remove the mysql-community-common 
+      apt: 
+        name: mysql-community-common 
+        state: absent 
+    - name: install mariadb 
+      apt: 
+        name: 
+          - mariadb-server 
+        state: latest 
+    - name: install python-setuptools 
+      apt: 
+        name: 
+          - python-setuptools 
+        state: latest 
+    - name: install pip 
+      apt: 
+        name: 
+          - python3-pip 
+        state: latest 
+    - name: eh
+      ansible.builtin.pip:
+        name: pymysql
+        state: present 
+    - name: start mariadb 
+      service: 
+        name: mariadb 
+        enabled: true 
+        state: started 
+    - name: Setting up root credentials 
+      mysql_user: 
+          name: root 
+          login_user: root
+          password: "{{ root_psw }}" 
+          login_host: "localhost"
+          state: present
